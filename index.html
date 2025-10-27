@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESWT Procedure Note Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e253a;
+      --panel-light: #2a324d;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --accent: #38bdf8;
+      --radius-lg: 1rem;
+      --radius-sm: .5rem;
+      --font-stack: system-ui, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #33415555;
+      background: radial-gradient(circle_at_20%_20%,rgba(56,189,248,.15),transparent 60%),var(--panel);
+      color: var(--text-main);
+    }
+
+    header h1 {
+      font-size: clamp(1rem, .3vw + .9rem, 1.1rem);
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--text-main);
+      flex-wrap: wrap;
+    }
+
+    header span.sub {
+      font-size: .8rem;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    header .gh-hint {
+      margin-top: .5rem;
+      flex-basis: 100%;
+      font-size: .7rem;
+      line-height: 1.4;
+      color: var(--text-dim);
+      max-width: 900px;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(280px, 400px) 1fr;
+      gap: 1rem;
+      padding: 1rem 1.5rem 2rem;
+    }
+
+    @media(max-width:900px){
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 30px 60px -10px rgba(0,0,0,.8);
+      border: 1px solid #47556933;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem .75rem;
+      border-bottom: 1px solid #33415555;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      row-gap: .5rem;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .card-header .tiny {
+      font-size: .7rem;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    form {
+      padding: 1rem 1.25rem 1.5rem;
+      max-height: calc(100dvh - 10rem);
+      overflow-y: auto;
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 1rem;
+      background: var(--panel-light);
+      border-radius: var(--radius-sm);
+      border: 1px solid #47556955;
+    }
+
+    legend {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: .6rem .75rem;
+    }
+
+    .field {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .4rem;
+      padding: .5rem .75rem 1rem;
+      font-size: .8rem;
+    }
+
+    .inline-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(min(120px,100%),1fr));
+      gap: .75rem;
+    }
+
+    label {
+      color: var(--text-main);
+      font-size: .75rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      line-height: 1.2;
+    }
+
+    label span.hint {
+      color: var(--text-dim);
+      font-weight: 400;
+      font-size: .7rem;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background-color: #0f172a;
+      border: 1px solid #475569;
+      border-radius: .5rem;
+      padding: .6rem .65rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: .8rem;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #38bdf833;
+    }
+
+    textarea {
+      min-height: 6rem;
+      resize: vertical;
+    }
+
+    .row-space {
+      height: .5rem;
+      border-top: 1px dashed #47556955;
+      margin: 0 .75rem 1rem;
+    }
+
+    .btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: flex-end;
+      padding: .5rem .75rem 1rem;
+      border-top: 1px solid #33415555;
+      background: #02061733;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      border-radius: .5rem;
+      padding: .6rem .9rem;
+      font-size: .8rem;
+      font-weight: 500;
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--accent);
+      color: #0a0f1f;
+      box-shadow: 0 15px 30px -5px rgba(56,189,248,.4);
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid #475569;
+      box-shadow: none;
+    }
+
+    /* OUTPUT SIDE */
+    .output-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 60dvh;
+    }
+
+    .output-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 1rem 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .output-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: .5rem;
+    }
+
+    .output-wrap label {
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: .5rem;
+    }
+
+    #noteOutput {
+      flex: 1;
+      background: #0f172a;
+      border-radius: var(--radius-sm);
+      border: 1px solid #475569;
+      width: 100%;
+      min-height: 50dvh;
+      color: var(--text-main);
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .8rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+
+    .small-print {
+      font-size: .7rem;
+      line-height: 1.4;
+      color: var(--text-dim);
+      border-top: 1px solid #33415555;
+      background: #02061733;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      padding: .75rem 1.25rem;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>
+    ESWT Procedure Note Generator
+    <span class="sub">Extracorporeal Shock Wave Therapy | Progress / Procedure Note</span>
+    <div class="gh-hint">For GitHub Pages: save this file as <strong>index.html</strong> in a public repo, then enable GitHub Pages for that repo (Source: "Deploy from a branch", Branch: <strong>main</strong>, Folder: <strong>root</strong>). You can then open the page in any browser and generate notes. The "Download Note" button will save a .txt file for upload to EMR.</div>
+  </h1>
+</header>
+
+<main>
+  <!-- LEFT: FORM -->
+  <section class="card" aria-labelledby="formHead">
+    <div class="card-header">
+      <h2 id="formHead">Visit / Treatment Details</h2>
+      <span class="tiny">Fill fields • Generate note</span>
+    </div>
+
+    <form id="eswtForm" autocomplete="off">
+
+      <!-- DEMOGRAPHICS / HEADER -->
+      <fieldset>
+        <legend>Header</legend>
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="dos">Date of Service</label>
+            <input type="text" id="dos" placeholder="Oct 27, 2025" />
+          </div>
+          <div class="field-col">
+            <label for="patientName">Patient Name</label>
+            <input type="text" id="patientName" placeholder="Last, First" />
+          </div>
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="mrn">MRN</label>
+            <input type="text" id="mrn" placeholder="12345" />
+          </div>
+          <div class="field-col">
+            <label for="dob">DOB</label>
+            <input type="text" id="dob" placeholder="01/01/1970" />
+          </div>
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="provider">Provider / Credentials</label>
+            <input type="text" id="provider" placeholder="F. Marina Russman, M.D." />
+          </div>
+          <div class="field-col">
+            <label for="location">Location</label>
+            <input type="text" id="location" placeholder="Clinic / Suite" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- DIAGNOSIS / INDICATION -->
+      <fieldset>
+        <legend>Clinical Indication</legend>
+        <div class="field">
+          <label for="dx">Diagnosis / Body Region
+            <span class="hint">(what you're treating)</span>
+          </label>
+          <select id="dx">
+            <option value="Chronic right plantar fasciitis">Chronic right plantar fasciitis</option>
+            <option value="Chronic left plantar fasciitis">Chronic left plantar fasciitis</option>
+            <option value="Chronic right lateral epicondylitis">Chronic right lateral epicondylitis</option>
+            <option value="Chronic left lateral epicondylitis">Chronic left lateral epicondylitis</option>
+            <option value="Chronic right Achilles tendinopathy">Chronic right Achilles tendinopathy</option>
+            <option value="Chronic left Achilles tendinopathy">Chronic left Achilles tendinopathy</option>
+            <option value="Greater trochanteric pain syndrome, right">Greater trochanteric pain syndrome, right</option>
+            <option value="Greater trochanteric pain syndrome, left">Greater trochanteric pain syndrome, left</option>
+            <option value="Proximal hamstring tendinopathy">Proximal hamstring tendinopathy</option>
+            <option value="Other (custom)">Other (custom)</option>
+          </select>
+          <input type="text" id="dxCustom" placeholder="If Other: type here" />
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="duration">Duration of sxs</label>
+            <input type="text" id="duration" placeholder="> 3 months" />
+          </div>
+          <div class="field-col">
+            <label for="failedTx">Failed conservative care</label>
+            <input type="text" id="failedTx" placeholder="PT, NSAIDs, brace" />
+          </div>
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="baselinePain">Baseline pain today (0-10)</label>
+            <input type="number" min="0" max="10" id="baselinePain" placeholder="7" />
+          </div>
+          <div class="field-col">
+            <label for="functionLim">Functional limitation</label>
+            <input type="text" id="functionLim" placeholder="Pain with first step in AM / gripping / stairs" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="exam">Focused exam findings</label>
+          <textarea id="exam" placeholder="Point tenderness at medial calcaneal tubercle. No erythema or warmth. NV intact."></textarea>
+        </div>
+      </fieldset>
+
+      <!-- ESWT PARAMETERS -->
+      <fieldset>
+        <legend>ESWT Parameters</legend>
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="deviceType">Device Type</label>
+            <select id="deviceType">
+              <option value="Radial ESWT">Radial ESWT</option>
+              <option value="Focused ESWT">Focused ESWT</option>
+              <option value="Extracorporeal Shock Wave Therapy (ESWT)">Not specified</option>
+            </select>
+          </div>
+          <div class="field-col">
+            <label for="positioning">Patient Position</label>
+            <select id="positioning">
+              <option value="supine">supine</option>
+              <option value="prone">prone</option>
+              <option value="seated">seated</option>
+              <option value="side-lying">side-lying</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="treatArea">Treatment area / site targeted</label>
+          <input type="text" id="treatArea" placeholder="Right medial calcaneal tubercle at plantar fascia origin" />
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="intensity">Energy / Intensity</label>
+            <input type="text" id="intensity" placeholder="0.15 mJ/mm² (level 4/8)" />
+          </div>
+          <div class="field-col">
+            <label for="freq">Frequency (Hz)</label>
+            <input type="text" id="freq" placeholder="10" />
+          </div>
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="shocks">Total pulses / shocks</label>
+            <input type="number" id="shocks" placeholder="2500" />
+          </div>
+          <div class="field-col">
+            <label for="durationMin">Session duration (min)</label>
+            <input type="number" id="durationMin" placeholder="12" />
+          </div>
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="gel">Coupling medium</label>
+            <input type="text" id="gel" placeholder="Ultrasound gel" />
+          </div>
+          <div class="field-col">
+            <label for="tolerance">Tolerance</label>
+            <select id="tolerance">
+              <option value="Patient tolerated the procedure well without complication.">Well / no complication</option>
+              <option value="Patient experienced mild treatment-related discomfort but remained within tolerance and completed the session.">Mild discomfort, completed</option>
+              <option value="Treatment was paused briefly for discomfort, then resumed and completed without complication.">Required brief pause</option>
+              <option value="Patient reported significant discomfort and session was limited.">Significant discomfort / limited</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="postPain">Immediate post-treatment pain (0-10)</label>
+            <input type="number" min="0" max="10" id="postPain" placeholder="4" />
+          </div>
+          <div class="field-col">
+            <label for="skinFindings">Post-skin / NV check</label>
+            <input type="text" id="skinFindings" placeholder="Mild erythema only. No bleeding. NV intact." />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- PLAN / FOLLOW UP -->
+      <fieldset>
+        <legend>Plan / Follow-up</legend>
+        <div class="field inline-row">
+          <div class="field-col">
+            <label for="sessionNum">Today's session #</label>
+            <input type="number" id="sessionNum" placeholder="2" />
+          </div>
+          <div class="field-col">
+            <label for="totalPlanned">Planned total sessions</label>
+            <input type="number" id="totalPlanned" placeholder="4" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="restrictions">Activity / restrictions</label>
+          <textarea id="restrictions" placeholder="Avoid high-impact loading of the treated area for 48 hrs. Light ADLs okay as tolerated. No new NSAIDs for 24 hrs unless directed."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="rehabPlan">Adjunctive rehab / HEP</label>
+          <textarea id="rehabPlan" placeholder="Continue eccentric calf loading and plantar fascia stretching program daily."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="workStatus">Work / sport status</label>
+          <input type="text" id="workStatus" placeholder="Modified duty: avoid prolonged standing >2 hrs, no running drills" />
+        </div>
+
+        <div class="field">
+          <label for="followUp">Return / follow-up</label>
+          <input type="text" id="followUp" placeholder="Return in 1 week for next ESWT session or sooner if redness, swelling, numbness, fever." />
+        </div>
+
+      </fieldset>
+
+      <div class="btn-bar">
+        <button type="button" id="generateBtn" title="Generate full note text">Generate Note</button>
+        <button type="button" class="secondary" id="clearBtn" title="Clear output only">Clear Output</button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- RIGHT: OUTPUT -->
+  <section class="card output-card" aria-labelledby="outHead">
+    <div class="card-header">
+      <h2 id="outHead">Generated Procedure / Progress Note</h2>
+      <span class="tiny">Copy, download .txt, paste to EMR</span>
+    </div>
+
+    <div class="output-wrap">
+      <div class="output-top-row">
+        <label for="noteOutput">Note Preview</label>
+        <button type="button" class="secondary" id="downloadBtn" title="Download .txt file of this note">Download Note (.txt)</button>
+      </div>
+      <div id="noteOutput" spellcheck="false"></div>
+    </div>
+
+    <div class="small-print">
+      This tool does not diagnose or bill. Review language for accuracy, medical necessity, and scope-of-practice before signing.
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+
+  function valOrEmpty(el){
+    return (el && el.value && el.value.trim() !== "") ? el.value.trim() : "";
+  }
+
+  function buildNote(){
+    // pull values
+    const dos = valOrEmpty($("dos"));
+    const patientName = valOrEmpty($("patientName"));
+    const mrn = valOrEmpty($("mrn"));
+    const dob = valOrEmpty($("dob"));
+    const provider = valOrEmpty($("provider"));
+    const location = valOrEmpty($("location"));
+
+    const dxSel = $("dx").value;
+    const dxCustom = valOrEmpty($("dxCustom"));
+    const dxFinal = dxSel === "Other (custom)" && dxCustom ? dxCustom : dxSel;
+
+    const duration = valOrEmpty($("duration"));
+    const failedTx = valOrEmpty($("failedTx"));
+    const baselinePain = valOrEmpty($("baselinePain"));
+    const functionLim = valOrEmpty($("functionLim"));
+    const exam = valOrEmpty($("exam"));
+
+    const deviceType = valOrEmpty($("deviceType"));
+    const positioning = valOrEmpty($("positioning"));
+    const treatArea = valOrEmpty($("treatArea"));
+    const intensity = valOrEmpty($("intensity"));
+    const freq = valOrEmpty($("freq"));
+    const shocks = valOrEmpty($("shocks"));
+    const durationMin = valOrEmpty($("durationMin"));
+    const gel = valOrEmpty($("gel"));
+    const tolerance = $("tolerance").value;
+    const postPain = valOrEmpty($("postPain"));
+    const skinFindings = valOrEmpty($("skinFindings"));
+
+    const sessionNum = valOrEmpty($("sessionNum"));
+    const totalPlanned = valOrEmpty($("totalPlanned"));
+    const restrictions = valOrEmpty($("restrictions"));
+    const rehabPlan = valOrEmpty($("rehabPlan"));
+    const workStatus = valOrEmpty($("workStatus"));
+    const followUp = valOrEmpty($("followUp"));
+
+    // helper formatting
+    const safeLine = (label, value) => value ? `${label}${value}\n` : "";
+
+    let note = "";
+
+    note += safeLine("Date of Service: ", dos);
+    note += safeLine("Patient: ", patientName);
+    note += safeLine("MRN: ", mrn);
+    note += safeLine("DOB: ", dob);
+    note += safeLine("Provider: ", provider);
+    note += safeLine("Location: ", location);
+    note += "\n";
+
+    note += "Chief Complaint / Indication:\n";
+    note += `Patient with ${dxFinal || "[diagnosis]"} presents for Extracorporeal Shock Wave Therapy (ESWT). Symptoms have persisted for approximately ${duration || "[duration]"} despite conservative management including ${failedTx || "[prior treatments]"}, and continue to interfere with ${functionLim || "[ADLs / work / sport]"}.\n\n`;
+
+    note += "Pre-Treatment Status:\n";
+    note += `Baseline pain today: ${baselinePain || "[0-10]"}/10.\n`;
+    note += safeLine("Focused exam: ", exam);
+    note += "No erythema, warmth, drainage, or fluctuance at the treatment site. Distal neurovascular exam intact.\n\n";
+
+    note += "Procedure Performed:\n";
+    note += "Extracorporeal Shock Wave Therapy (ESWT)\n\n";
+
+    note += "Informed Consent:\n";
+    note += "Risks, benefits, alternatives, and expected course were reviewed with the patient, including transient soreness, ecchymosis, skin irritation, temporary pain flare, neurologic irritation, and the possibility of incomplete relief. Patient verbalized understanding and agreed to proceed. Timeout was performed to confirm correct patient, site, and procedure.\n\n";
+
+    note += "Technique / Parameters:\n";
+    note += `Patient positioned ${positioning || "[position]"}. ${gel ? gel + " was" : "Coupling gel was"} applied to the treatment site.\n`;
+    note += safeLine("Device Type: ", deviceType);
+    note += safeLine("Treatment Area: ", treatArea);
+    note += safeLine("Energy / Intensity: ", intensity);
+    note += (freq ? `Frequency: ${freq} Hz\n` : "");
+    note += safeLine("Total Pulses/Shocks: ", shocks);
+    note += (durationMin ? `Session Duration: ${durationMin} minutes\n` : "");
+    note += `The provider continuously monitored patient tolerance. ${tolerance}\n\n`;
+
+    note += "Post-Treatment Status:\n";
+    note += `Immediate post-treatment pain: ${postPain || "[0-10]"}/10 at rest.\n`;
+    note += safeLine("Post-exam: ", skinFindings);
+    note += "No bleeding, no neurologic deficit, and no vasovagal response observed.\n\n";
+
+    note += "Assessment:\n";
+    note += `${dxFinal || "[diagnosis]"} refractory to conservative care, currently under active ESWT protocol. ESWT is being used to stimulate a local healing response in degenerative tendon/fascia tissue and to provide analgesic effect over time. Symptom course will be tracked over serial sessions.\n\n`;
+
+    note += "Plan / Disposition:\n";
+    note += `1. Today's session: #${sessionNum || "[x]"} of planned ${totalPlanned || "[y]"} total ESWT sessions.\n`;
+    note += `2. Post-procedure instructions: ${restrictions || "[post-procedure restrictions]"}\n`;
+    note += `3. Adjunctive rehab / HEP: ${rehabPlan || "[HEP/rehab]"}\n`;
+    note += `4. Work / sport status: ${workStatus || "[work status]"}\n`;
+    note += `5. Follow-up: ${followUp || "[follow-up plan]"}\n\n`;
+
+    note += "Signature / Credentials:\n";
+    note += provider ? provider + "\n" : "[Provider Name, Credentials]\n";
+
+    return note;
+  }
+
+  function generateNote(){
+    const note = buildNote();
+    $("noteOutput").textContent = note;
+  }
+
+  function clearOutput(){
+    $("noteOutput").textContent = "";
+  }
+
+  function downloadNote(){
+    const note = $("noteOutput").textContent || buildNote();
+    const blob = new Blob([note], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    // include patient name + DOS in filename if available
+    const dos = valOrEmpty($("dos")) || "DOS";
+    const patientName = valOrEmpty($("patientName")) || "Patient";
+    a.download = `${patientName.replace(/[^a-z0-9_-]+/gi,'_')}_${dos.replace(/[^a-z0-9_-]+/gi,'_')}_ESWT_Note.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  $("generateBtn").addEventListener("click", generateNote);
+  $("clearBtn").addEventListener("click", clearOutput);
+  $("downloadBtn").addEventListener("click", downloadNote);
+})();
+</script>
+
+</body>
+</html>
